@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+*.pkl
+*.joblib
+data/raw/*.csv
+data/processed/*.csv
+outputs/*.json
+outputs/figures/*.png

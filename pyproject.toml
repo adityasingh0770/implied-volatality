@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "implied-volatility-forecasting"
+version = "1.0.0"
+description = "Time-aware machine learning pipeline for next-day implied volatility forecasting"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
