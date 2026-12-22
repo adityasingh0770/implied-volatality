@@ -10,7 +10,7 @@ The production path uses daily SPY, QQQ, GLD, USO, Treasury-yield, VIX-family, a
 
 ## Feature engineering
 
-The pipeline produces 80 candidate predictors in the bundled demo run, including returns, realized volatility, RSI, MACD, ATR, Bollinger width, volume z-score, VIX momentum/z-scores, term-structure slopes and ratios, cross-asset correlations, Treasury-yield changes, and calendar/expiry-proximity variables.
+The pipeline produces 80 candidate predictors in the bundled demo run, including returns, realized volatility, RSI, MACD, ATR, Bollinger width, volume z-score, VIX momentum/z-scores, term-structure slopes and ratios, cross-asset correlations, Treasury-yield changes, and calendar/expiry variables (calendar days to the third-Friday monthly expiry and an expiry-week flag).
 
 ## Modeling strategy
 
@@ -31,7 +31,16 @@ Feature selection uses mutual information fitted only on the training partition.
 
 ## Bundled demo result
 
-The included deterministic demo was executed during project creation. Its current output is stored in `outputs/metrics.json`. The demo is intended to verify the entire pipeline offline; it is not a substitute for a real market-data backtest.
+The deterministic demo (`make demo`) writes its output to `outputs/metrics.json`. Current test-set results (376 trading days):
+
+| Model | MAE | RMSE | R² |
+|---|---|---|---|
+| Persistence baseline | 1.765 | 2.240 | 0.489 |
+| Linear regression (selected on validation MAE) | 1.635 | 2.020 | 0.584 |
+| Random forest | 1.707 | 2.092 | 0.554 |
+| Hist. gradient boosting | 1.900 | 2.310 | 0.456 |
+
+The demo checks the whole pipeline offline on synthetic data. It is not a substitute for a real market-data backtest.
 
 ## Limitations
 

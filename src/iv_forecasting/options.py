@@ -28,9 +28,14 @@ def implied_volatility(option_price, spot, strike, rate, time, option_type="call
     """Solve Black-Scholes IV with a robust bracket; returns NaN when invalid."""
     if min(option_price, spot, strike, time) <= 0:
         return np.nan
-    intrinsic = max(spot - strike, 0.0) if option_type == "call" else max(strike - spot, 0.0)
-    upper_bound = spot if option_type == "call" else strike * math.exp(-rate * time)
-    if option_price < intrinsic or option_price > upper_bound:
+    # European no-arbitrage bounds use the discounted strike: a European put can
+    # legitimately trade below its undiscounted intrinsic value K - S.
+    discounted_strike = strike * math.exp(-rate * time)
+    if option_type == "call":
+        lower_bound, upper_bound = max(spot - discounted_strike, 0.0), spot
+    else:
+        lower_bound, upper_bound = max(discounted_strike - spot, 0.0), discounted_strike
+    if option_price < lower_bound or option_price > upper_bound:
         return np.nan
     f = lambda sigma: bs_price(spot, strike, rate, time, sigma, option_type) - option_price
     try:

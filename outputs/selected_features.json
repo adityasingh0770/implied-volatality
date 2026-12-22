@@ -1,0 +1,22 @@
+[
+  "SPY_Close",
+  "SPY_Open",
+  "SPY_High",
+  "SPY_Low",
+  "SPY_Volume",
+  "QQQ_Close",
+  "VIX",
+  "VIX9D",
+  "VIX3M",
+  "VIX6M",
+  "VIX1Y",
+  "VVIX",
+  "QQQ_ret_20d",
+  "SPY_realized_vol_30d",
+  "term_9d_30d",
+  "term_9d_30d_ratio",
+  "term_30d_3m",
+  "term_30d_3m_ratio",
+  "term_3m_6m",
+  "term_6m_1y"
+]

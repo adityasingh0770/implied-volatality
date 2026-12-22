@@ -26,7 +26,9 @@ def download(start, end):
             continue
         if isinstance(raw.columns, pd.MultiIndex):
             raw.columns = raw.columns.get_level_values(0)
-        close = raw["Close"].rename(f"{name}_Close")
+        # Volatility indices are kept as bare levels (VIX, VIX9D, ...); prices get a _Close suffix.
+        is_vol_index = name.startswith("VIX") or name == "VVIX"
+        close = raw["Close"].rename(name if is_vol_index else f"{name}_Close")
         if name == "SPY":
             frames.extend([
                 close,

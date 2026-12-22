@@ -16,5 +16,7 @@ if __name__ == "__main__":
     p.add_argument("--model-dir", default="models")
     args = p.parse_args()
     results = run_pipeline(args.input, args.target, args.output_dir, args.model_dir)
-    print("Best model:", min(results["validation_mae_by_model"], key=results["validation_mae_by_model"].get))
-    print("Test metrics:", {k: v for k, v in results.items() if isinstance(v, dict) and "mae" in v})
+    print("Best model (by validation MAE):", results["best_model"])
+    print("Persistence baseline (test):", results.get("baseline_persistence"))
+    for name, m in results["test_metrics_by_model"].items():
+        print(f"  {name:<24} MAE={m['mae']:.4f}  RMSE={m['rmse']:.4f}  R2={m['r2']:.4f}")

@@ -2,9 +2,9 @@
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
+.pytest_cache/
 *.pkl
 *.joblib
 data/raw/*.csv
 data/processed/*.csv
-outputs/*.json
-outputs/figures/*.png
+# Demo outputs (metrics.json, figures/) are committed so results are visible on GitHub.

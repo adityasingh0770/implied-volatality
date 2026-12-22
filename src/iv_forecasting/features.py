@@ -24,13 +24,49 @@ def _atr(df: pd.DataFrame, window: int = 14) -> pd.Series:
     return tr.rolling(window).mean()
 
 
+VOL_INDICES = ["VIX", "VIX9D", "VIX3M", "VIX6M", "VIX1Y", "VVIX"]
+
+
+def normalize_columns(raw: pd.DataFrame) -> pd.DataFrame:
+    """Accept both ``VIX`` and ``VIX_Close`` style names for volatility indices.
+
+    Volatility indices are levels, not tradable prices, so the feature builder
+    works with bare names (``VIX``, ``VIX9D``...). Downloaders often emit
+    ``<NAME>_Close``; this maps those back so either layout works.
+    """
+    rename = {f"{name}_Close": name for name in VOL_INDICES if f"{name}_Close" in raw and name not in raw}
+    return raw.rename(columns=rename)
+
+
+def third_friday(year: int, month: int) -> pd.Timestamp:
+    """Standard monthly equity-option expiry: the third Friday of the month."""
+    first = pd.Timestamp(year=year, month=month, day=1)
+    offset = (4 - first.day_of_week) % 7  # Friday is dayofweek 4
+    return first + pd.Timedelta(days=offset + 14)
+
+
+def days_to_monthly_expiry(index: pd.DatetimeIndex) -> np.ndarray:
+    """Calendar days from each date to the next (or same-day) monthly expiry."""
+    out = np.empty(len(index), dtype=int)
+    for i, d in enumerate(index):
+        d = d.normalize()
+        expiry = third_friday(d.year, d.month)
+        if d > expiry:
+            nxt = d + pd.offsets.MonthBegin(1)
+            expiry = third_friday(nxt.year, nxt.month)
+        out[i] = (expiry - d).days
+    return out
+
+
 def build_features(raw: pd.DataFrame) -> pd.DataFrame:
     """Create candidate predictors and next-day VIX target.
 
     Expected columns include SPY OHLCV and volatility indices. Missing optional
     cross-asset columns are tolerated.
     """
-    df = raw.copy().sort_index()
+    df = normalize_columns(raw).copy().sort_index()
+    if "VIX" not in df:
+        raise KeyError("build_features needs a 'VIX' (or 'VIX_Close') column for the target")
     eps = 1e-9
 
     # Core market returns and momentum.
@@ -63,7 +99,7 @@ def build_features(raw: pd.DataFrame) -> pd.DataFrame:
         df["SPY_volume_z20"] = (df["SPY_Volume"] - vol_mean) / (vol_std + eps)
 
     # Implied-volatility level, momentum and term structure.
-    for col in ["VIX", "VIX9D", "VIX3M", "VIX6M", "VIX1Y", "VVIX"]:
+    for col in VOL_INDICES:
         if col in df:
             df[f"{col}_chg_1d"] = df[col].pct_change()
             df[f"{col}_chg_5d"] = df[col].pct_change(5)
@@ -94,16 +130,13 @@ def build_features(raw: pd.DataFrame) -> pd.DataFrame:
 
     # Calendar/expiry-proxy variables.
     idx = pd.DatetimeIndex(df.index)
-    df["day_of_week"] = idx.dayofweek
+    df["day_of_week"] = idx.day_of_week
     df["month"] = idx.month
     df["month_end"] = idx.is_month_end.astype(int)
-    # Approximate monthly options expiry: third Friday.
-    df["days_to_monthly_expiry"] = [
-        min(abs((d.day - x).days) for x in []) if False else 0 for d in idx
-    ]
-    # A simple deterministic expiry-distance proxy based on business-day position.
+    # Monthly options expiry (third Friday): distance to it and an expiry-week flag.
+    df["days_to_monthly_expiry"] = days_to_monthly_expiry(idx)
+    df["expiry_week"] = (df["days_to_monthly_expiry"] <= 4).astype(int)
     df["business_day_of_month"] = df.groupby([idx.year, idx.month]).cumcount() + 1
-    df["expiry_proximity"] = np.minimum(df["business_day_of_month"], 23 - df["business_day_of_month"]).clip(lower=0)
 
     # Forecast target: next day's implied volatility level.
     df["target_iv"] = df["VIX"].shift(-1)
