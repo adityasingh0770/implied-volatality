@@ -42,7 +42,12 @@ def run_pipeline(input_path: str, target: str = "target_iv", output_dir: str = "
     best_model = fitted[best_name]
     test_pred = best_model.predict(X_test[selected])
     results[best_name] = metrics(y_test, test_pred)
+    results["best_model"] = best_name
     results["validation_mae_by_model"] = val_scores
+    # Reported for comparison only; model choice above uses validation MAE.
+    results["test_metrics_by_model"] = {
+        name: metrics(y_test, model.predict(X_test[selected])) for name, model in fitted.items()
+    }
     results["train_rows"] = int(len(X_train))
     results["validation_rows"] = int(len(X_val))
     results["test_rows"] = int(len(X_test))

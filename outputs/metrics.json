@@ -1,0 +1,62 @@
+{
+  "baseline_persistence": {
+    "mae": 1.7649748583683031,
+    "rmse": 2.2397400610005085,
+    "r2": 0.48870876106608485
+  },
+  "linear_regression": {
+    "mae": 1.6354649467488214,
+    "rmse": 2.0199582422396904,
+    "r2": 0.5841297072939817
+  },
+  "best_model": "linear_regression",
+  "validation_mae_by_model": {
+    "linear_regression": 1.5354312045732215,
+    "random_forest": 1.5956374342413553,
+    "hist_gradient_boosting": 1.778221281643966
+  },
+  "test_metrics_by_model": {
+    "linear_regression": {
+      "mae": 1.6354649467488214,
+      "rmse": 2.0199582422396904,
+      "r2": 0.5841297072939817
+    },
+    "random_forest": {
+      "mae": 1.7067742924867317,
+      "rmse": 2.0915343284857792,
+      "r2": 0.5541352801098054
+    },
+    "hist_gradient_boosting": {
+      "mae": 1.9001197463451294,
+      "rmse": 2.3099986948295,
+      "r2": 0.45612814620462927
+    }
+  },
+  "train_rows": 1355,
+  "validation_rows": 355,
+  "test_rows": 376,
+  "feature_count": 80,
+  "selected_feature_count": 20,
+  "selected_features": [
+    "SPY_Close",
+    "SPY_Open",
+    "SPY_High",
+    "SPY_Low",
+    "SPY_Volume",
+    "QQQ_Close",
+    "VIX",
+    "VIX9D",
+    "VIX3M",
+    "VIX6M",
+    "VIX1Y",
+    "VVIX",
+    "QQQ_ret_20d",
+    "SPY_realized_vol_30d",
+    "term_9d_30d",
+    "term_9d_30d_ratio",
+    "term_30d_3m",
+    "term_30d_3m_ratio",
+    "term_3m_6m",
+    "term_6m_1y"
+  ]
+}
