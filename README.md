@@ -35,6 +35,19 @@ On this data the selected model cuts test MAE by about 7% compared with persiste
 |---|---|
 | ![](outputs/figures/residual_distribution.png) | ![](outputs/figures/permutation_importance.png) |
 
+### Real-data check (2024–2025)
+
+The same pipeline was run on Yahoo Finance data from 2024-01-01 to 2025-12-31 (500 trading days; the test set is the last 90):
+
+| Model (real data, test set) | MAE | RMSE | R² |
+|---|---|---|---|
+| **Persistence baseline** | **0.990** | **1.433** | **0.694** |
+| Random forest (selected by validation MAE) | 2.177 | 2.431 | 0.119 |
+| Hist. gradient boosting | 3.161 | 3.491 | −0.816 |
+| Linear regression | 5.544 | 5.828 | −4.062 |
+
+On two years of real data, **none of the learned models beats persistence**. That is the expected outcome for next-day VIX: the series is highly autocorrelated, the training window is short (325 rows), and raw price levels drift outside the range seen in training. The obvious next steps are forecasting the *change* in VIX rather than its level, using only stationary features (returns, ratios, z-scores), training on a longer history, and walk-forward validation.
+
 ## Quickstart
 
 Python 3.10+.
